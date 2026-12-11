@@ -39,3 +39,11 @@
   - Vérifié que la recherche marche aussi par capitale (ex. « paris » → France).
   - J'ai remis ma valeur de childAspectRatio, écrasée par le nouveau fichier.
   - Ajout d'un tri par superficie (enum, switch, menu) pour m'entraîner à la modification en direct.
+
+  ## Entrée 6 — Écran Détail et météo (Open-Meteo)
+- **Demande :** générer l'écran Détail avec les infos du pays et la météo actuelle à partir de lat/lng.
+- **Réponse de l'IA :** modèle Weather (fromJson, description WMO), WeatherService, DetailScreen (StatefulWidget + FutureBuilder), navigation depuis la carte.
+- **Ce que j'ai vérifié / changé :**
+  - Vérifié que le Future météo est créé dans initState et pas dans build (sinon requête à chaque rebuild).
+  - Ajout de la permission INTERNET dans AndroidManifest.xml (oubliée au départ, nécessaire pour l'APK).
+  - Testé la flèche retour : la recherche reste en place car elle est dans le provider.

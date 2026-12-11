@@ -5,6 +5,7 @@ import '../providers/countries_provider.dart';
 import '../widgets/country_card.dart';
 import '../widgets/error_view.dart';
 import '../widgets/filter_bar.dart';
+import 'detail_screen.dart';
 
 class ExploreScreen extends StatelessWidget {
   const ExploreScreen({super.key});
@@ -20,51 +21,61 @@ class ExploreScreen extends StatelessWidget {
       body: switch (p.status) {
         Status.loading => const Center(child: CircularProgressIndicator()),
         Status.error => ErrorView(
-            message: p.error ?? 'Erreur',
-            // read : dans un callback, on agit sans écouter
-            onRetry: p.canRetry
-                ? () => context.read<CountriesProvider>().load()
-                : null,
-          ),
+          message: p.error ?? 'Erreur',
+          // read : dans un callback, on agit sans écouter
+          onRetry: p.canRetry
+              ? () => context.read<CountriesProvider>().load()
+              : null,
+        ),
         Status.done => Column(
-            children: [
-              const FilterBar(),
-              Expanded(
-                child: RefreshIndicator(
-                  // Pull to refresh (MS-04)
-                  onRefresh: () =>
-                      context.read<CountriesProvider>().refresh(),
-                  child: countries.isEmpty
-                      // Résultat vide : message clair (DH-03)
-                      ? ListView(
-                          physics: const AlwaysScrollableScrollPhysics(),
-                          children: const [
-                            SizedBox(height: 80),
-                            Center(
-                              child: Text(
-                                'Aucun pays ne correspond à ta recherche.',
+          children: [
+            const FilterBar(),
+            Expanded(
+              child: RefreshIndicator(
+                // Pull to refresh (MS-04)
+                onRefresh: () => context.read<CountriesProvider>().refresh(),
+                child: countries.isEmpty
+                    // Résultat vide : message clair (DH-03)
+                    ? ListView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        children: const [
+                          SizedBox(height: 80),
+                          Center(
+                            child: Text(
+                              'Aucun pays ne correspond à ta recherche.',
+                            ),
+                          ),
+                        ],
+                      )
+                    : GridView.builder(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: const EdgeInsets.all(12),
+                        gridDelegate:
+                            const SliverGridDelegateWithMaxCrossAxisExtent(
+                              maxCrossAxisExtent: 220,
+                              mainAxisSpacing: 12,
+                              crossAxisSpacing: 12,
+                              childAspectRatio: 1.0, // ← remets ta valeur
+                            ),
+                        itemCount: countries.length,
+                        itemBuilder: (context, i) {
+                          final c = countries[i];
+                          return CountryCard(
+                            country: c,
+                            // NV-01 : toucher une carte ouvre le détail
+                            onTap: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => DetailScreen(country: c),
                               ),
                             ),
-                          ],
-                        )
-                      : GridView.builder(
-                          physics: const AlwaysScrollableScrollPhysics(),
-                          padding: const EdgeInsets.all(12),
-                          gridDelegate:
-                              const SliverGridDelegateWithMaxCrossAxisExtent(
-                            maxCrossAxisExtent: 220,
-                            mainAxisSpacing: 12,
-                            crossAxisSpacing: 12,
-                            childAspectRatio: 1.0, // ← remets ta valeur
-                          ),
-                          itemCount: countries.length,
-                          itemBuilder: (context, i) =>
-                              CountryCard(country: countries[i]),
-                        ),
-                ),
+                          );
+                        },
+                      ),
               ),
-            ],
-          ),
+            ),
+          ],
+        ),
       },
     );
   }
