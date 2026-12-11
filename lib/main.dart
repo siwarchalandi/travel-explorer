@@ -1,8 +1,17 @@
 import 'package:material_ui/material_ui.dart';
-
-void main() {
+import 'services/country_service.dart';
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  try {
+    final countries = await CountryService().fetchAll();
+    debugPrint('✅ ${countries.length} pays chargés. Premier : ${countries.first.name}');
+  } catch (e) {
+    debugPrint('❌ Erreur : $e');
+  }
   runApp(const MyApp());
 }
+
+
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
