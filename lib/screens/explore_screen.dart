@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../providers/countries_provider.dart';
 import '../widgets/country_card.dart';
 import '../widgets/error_view.dart';
+import '../widgets/filter_bar.dart';
 
 class ExploreScreen extends StatelessWidget {
   const ExploreScreen({super.key});
@@ -12,6 +13,7 @@ class ExploreScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     // watch : l'écran se reconstruit à chaque notifyListeners()
     final p = context.watch<CountriesProvider>();
+    final countries = p.filtered;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Travel Explorer')),
@@ -24,23 +26,44 @@ class ExploreScreen extends StatelessWidget {
                 ? () => context.read<CountriesProvider>().load()
                 : null,
           ),
-        Status.done => RefreshIndicator(
-            // Pull to refresh (MS-04)
-            onRefresh: () => context.read<CountriesProvider>().refresh(),
-            child: GridView.builder(
-              // permet de tirer même si la liste est courte
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(12),
-              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                maxCrossAxisExtent: 220, // largeur max d'une carte
-                mainAxisSpacing: 12,
-                crossAxisSpacing: 12,
-                childAspectRatio: 1.0,
+        Status.done => Column(
+            children: [
+              const FilterBar(),
+              Expanded(
+                child: RefreshIndicator(
+                  // Pull to refresh (MS-04)
+                  onRefresh: () =>
+                      context.read<CountriesProvider>().refresh(),
+                  child: countries.isEmpty
+                      // Résultat vide : message clair (DH-03)
+                      ? ListView(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          children: const [
+                            SizedBox(height: 80),
+                            Center(
+                              child: Text(
+                                'Aucun pays ne correspond à ta recherche.',
+                              ),
+                            ),
+                          ],
+                        )
+                      : GridView.builder(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          padding: const EdgeInsets.all(12),
+                          gridDelegate:
+                              const SliverGridDelegateWithMaxCrossAxisExtent(
+                            maxCrossAxisExtent: 220,
+                            mainAxisSpacing: 12,
+                            crossAxisSpacing: 12,
+                            childAspectRatio: 1.0, // ← remets ta valeur
+                          ),
+                          itemCount: countries.length,
+                          itemBuilder: (context, i) =>
+                              CountryCard(country: countries[i]),
+                        ),
+                ),
               ),
-              itemCount: p.countries.length,
-              itemBuilder: (context, i) =>
-                  CountryCard(country: p.countries[i]),
-            ),
+            ],
           ),
       },
     );

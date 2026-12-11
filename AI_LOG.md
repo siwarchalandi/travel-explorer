@@ -31,3 +31,11 @@
 - **Ce que j'ai vérifié / changé :**
   - Sur Chrome, le pull to refresh ne marche pas à la souris par défaut : ajout de scrollBehavior avec PointerDeviceKind.mouse.
   - Les cartes avaient un espace vide en bas : j'ai ajusté childAspectRatio de 0.85 à [ta valeur].
+
+  ## Entrée 5 — Recherche, filtre par région, tri
+- **Demande :** mettre la recherche, le filtre par région et le tri dans le provider.
+- **Réponse de l'IA :** champs _query/_region/_sortBy, getter filtered, setters avec notifyListeners, widget FilterBar (TextField, ChoiceChip, DropdownButton), message si aucun résultat.
+- **Ce que j'ai vérifié / changé :**
+  - Vérifié que la recherche marche aussi par capitale (ex. « paris » → France).
+  - J'ai remis ma valeur de childAspectRatio, écrasée par le nouveau fichier.
+  - Ajout d'un tri par superficie (enum, switch, menu) pour m'entraîner à la modification en direct.
