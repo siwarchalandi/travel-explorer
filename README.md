@@ -6,9 +6,13 @@ Projet individuel — Atelier Flutter, Licence Informatique 3, Polytech INTL 202
 
 ## Captures d'écran
 
-| Explore | Détail | My Trips | Travel Quiz |
-|---|---|---|---|
-| ![Explore](docs/screenshots/explore.png) | ![Détail](docs/screenshots/detail.png) | ![My Trips](docs/screenshots/my_trips.png) | ![Quiz](docs/screenshots/quiz.png) |
+| Explore | Détail | My Trips |
+|---|---|---|
+| ![Explore](docs/screenshots/explore.png) | ![Détail](docs/screenshots/detail.png) | ![My Trips](docs/screenshots/my_trips.png) |
+
+| Travel Quiz — question | Travel Quiz — réponse |
+|---|---|
+| ![Quiz](docs/screenshots/quiz.png) | ![Quiz 2](docs/screenshots/quiz2.png) |
 
 ## Fonctionnalités
 
