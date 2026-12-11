@@ -75,3 +75,7 @@
 - **Demande à l'IA :** pourquoi le drapeau est faux dans la grille mais juste dans le détail ?
 - **Explication / correction :** la grille réutilise les cartes en défilant ; avec `webHtmlElementStrategy.fallback` (ajouté avant pour le CORS), l'ancienne image `<img>` restait sur la carte réutilisée. Correction : `key: ValueKey(country.flagUrl)` sur l'image.
 - **Leçon :** la correction CORS proposée par l'IA avait créé un nouveau bug ; je l'ai trouvé en comparant la grille et le détail.
+
+## Entrée 11 — Avertissements « deprecated »
+- **Constat :** VS Code affiche 9 avertissements : `package:flutter/material.dart` est marqué obsolète depuis Flutter 3.47, remplacé par `package:material_ui`. Le code généré par l'IA utilisait l'ancien import, comme le cours.
+- **Décision :** j'ai gardé `material.dart` car il fonctionne toujours et correspond au cours ; la migration est possible plus tard.
