@@ -54,3 +54,10 @@
 - **Ce que j'ai vérifié / changé :**
   - Sur Chrome, relancer avec flutter run efface les favoris (nouveau profil Chrome à chaque fois) : j'ai testé la sauvegarde avec F5, qui la conserve.
   - Vérifié que le cœur du Détail et celui de la grille restent synchronisés (SM-03).
+
+ ## Entrée 8 — My Trips et planification de voyages
+- **Demande :** générer un 3e écran My Trips (favoris + voyages), un formulaire pour planifier un voyage (dates, notes) et la sauvegarde des voyages.
+- **Réponse de l'IA :** modèle Trip (toJson/fromJson), TripsProvider (load, add, remove, sauvegarde JSON), AddTripScreen (showDateRangePicker, TextEditingController), MyTripsScreen avec onglets.
+- **Ce qui n'allait pas / ce que j'ai corrigé :**
+  - Plusieurs fichiers étaient en rouge : il manquait trip.dart et trips_provider.dart, et la méthode byCode n'existait pas dans CountriesProvider. J'ai corrigé les fichiers concernés.
+  - Testé la sauvegarde avec F5 : favoris et voyages reviennent. 

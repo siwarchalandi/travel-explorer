@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import 'providers/countries_provider.dart';
 import 'providers/favorites_provider.dart';
+import 'providers/trips_provider.dart';
 import 'screens/explore_screen.dart';
 
 void main() {
@@ -12,9 +13,10 @@ void main() {
     // Les providers sont AU-DESSUS de MaterialApp : disponibles sur tous les écrans
     MultiProvider(
       providers: [
-        // ..load() : la liste est chargée une seule fois, à la création
+        // ..load() : chargé une seule fois, à la création
         ChangeNotifierProvider(create: (_) => CountriesProvider()..load()),
         ChangeNotifierProvider(create: (_) => FavoritesProvider()..load()),
+        ChangeNotifierProvider(create: (_) => TripsProvider()..load()),
       ],
       child: const TravelApp(),
     ),

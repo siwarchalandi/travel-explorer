@@ -22,6 +22,14 @@ class CountriesProvider extends ChangeNotifier {
   String? get error => _error;
   bool get canRetry => _canRetry;
 
+  /// Retrouve un pays à partir de son code (utilisé par My Trips).
+  Country? byCode(String code) {
+    for (final c in _countries) {
+      if (c.code == code) return c;
+    }
+    return null;
+  }
+
   // --- Recherche, filtre, tri ---
   String _query = '';
   String? _region; // null = toutes les régions
@@ -40,13 +48,13 @@ class CountriesProvider extends ChangeNotifier {
     final q = _query.trim().toLowerCase();
 
     final list = _countries.where((c) {
-      final matchQuery =
-          q.isEmpty ||
+      final matchQuery = q.isEmpty ||
           c.name.toLowerCase().contains(q) ||
           c.capital.toLowerCase().contains(q);
       final matchRegion = _region == null || c.region == _region;
       return matchQuery && matchRegion;
     }).toList();
+
     switch (_sortBy) {
       case SortBy.name:
         list.sort((a, b) => a.name.compareTo(b.name));

@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../models/country.dart';
 import '../models/weather.dart';
+import '../providers/favorites_provider.dart';
 import '../services/weather_service.dart';
 import '../widgets/error_view.dart';
-
-import 'package:provider/provider.dart';
-
-import '../providers/favorites_provider.dart';
+import 'add_trip_screen.dart';
 
 class DetailScreen extends StatefulWidget {
   const DetailScreen({super.key, required this.country});
@@ -39,19 +38,21 @@ class _DetailScreenState extends State<DetailScreen> {
   @override
   Widget build(BuildContext context) {
     final c = widget.country;
+    // watch : le cœur change dès que le favori change
+    final isFav = context.watch<FavoritesProvider>().isFavorite(c.code);
 
     return Scaffold(
+      // AppBar avec flèche retour automatique (NV-01)
       appBar: AppBar(
         title: Text(c.name),
         actions: [
           IconButton(
+            tooltip: isFav ? 'Retirer des favoris' : 'Ajouter aux favoris',
             icon: Icon(
-              // watch : le cœur change dès que le favori change
-              context.watch<FavoritesProvider>().isFavorite(c.code)
-                  ? Icons.favorite
-                  : Icons.favorite_border,
+              isFav ? Icons.favorite : Icons.favorite_border,
               color: Colors.red,
             ),
+            // read : dans un callback
             onPressed: () => context.read<FavoritesProvider>().toggle(c.code),
           ),
         ],
@@ -80,11 +81,7 @@ class _DetailScreenState extends State<DetailScreen> {
             style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
-          _InfoRow(
-            icon: Icons.location_city,
-            label: 'Capitale',
-            value: c.capital,
-          ),
+          _InfoRow(icon: Icons.location_city, label: 'Capitale', value: c.capital),
           _InfoRow(icon: Icons.public, label: 'Région', value: c.region),
           _InfoRow(
             icon: Icons.people,
@@ -101,7 +98,19 @@ class _DetailScreenState extends State<DetailScreen> {
             label: 'Monnaie',
             value: c.currencyCode ?? '—',
           ),
+          const SizedBox(height: 16),
+
+          // Planifier un voyage (PE-01)
+          FilledButton.icon(
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => AddTripScreen(country: c)),
+            ),
+            icon: const Icon(Icons.flight_takeoff),
+            label: const Text('Planifier un voyage'),
+          ),
           const SizedBox(height: 20),
+
           const Text(
             'Météo actuelle',
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
@@ -131,11 +140,7 @@ class _DetailScreenState extends State<DetailScreen> {
               final w = snapshot.data!;
               return Card(
                 child: ListTile(
-                  leading: Icon(
-                    _weatherIcon(w.code),
-                    size: 40,
-                    color: Colors.teal,
-                  ),
+                  leading: Icon(_weatherIcon(w.code), size: 40, color: Colors.teal),
                   title: Text(
                     '${w.temperature.toStringAsFixed(1)} °C',
                     style: const TextStyle(
@@ -156,29 +161,24 @@ class _DetailScreenState extends State<DetailScreen> {
   }
 
   /// 11818618 → "11 818 618"
-  String _formatNumber(int n) => n.toString().replaceAllMapped(
-    RegExp(r'\B(?=(\d{3})+(?!\d))'),
-    (m) => ' ',
-  );
+  String _formatNumber(int n) => n
+      .toString()
+      .replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (m) => ' ');
 
   IconData _weatherIcon(int code) => switch (code) {
-    0 => Icons.wb_sunny,
-    1 || 2 || 3 => Icons.cloud,
-    45 || 48 => Icons.blur_on,
-    >= 71 && <= 77 || 85 || 86 => Icons.ac_unit,
-    >= 95 => Icons.thunderstorm,
-    >= 51 && <= 82 => Icons.water_drop,
-    _ => Icons.wb_cloudy,
-  };
+        0 => Icons.wb_sunny,
+        1 || 2 || 3 => Icons.cloud,
+        45 || 48 => Icons.blur_on,
+        >= 71 && <= 77 || 85 || 86 => Icons.ac_unit,
+        >= 95 => Icons.thunderstorm,
+        >= 51 && <= 82 => Icons.water_drop,
+        _ => Icons.wb_cloudy,
+      };
 }
 
 /// Une ligne d'info : icône + libellé + valeur.
 class _InfoRow extends StatelessWidget {
-  const _InfoRow({
-    required this.icon,
-    required this.label,
-    required this.value,
-  });
+  const _InfoRow({required this.icon, required this.label, required this.value});
 
   final IconData icon;
   final String label;
