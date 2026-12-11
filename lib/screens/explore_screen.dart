@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/countries_provider.dart';
+import '../widgets/country_card.dart';
 import '../widgets/error_view.dart';
 
 class ExploreScreen extends StatelessWidget {
@@ -17,33 +18,30 @@ class ExploreScreen extends StatelessWidget {
       body: switch (p.status) {
         Status.loading => const Center(child: CircularProgressIndicator()),
         Status.error => ErrorView(
-          message: p.error ?? 'Erreur',
-          // read : dans un callback, on agit sans écouter
-          onRetry: p.canRetry
-              ? () => context.read<CountriesProvider>().load()
-              : null,
-        ),
-        // Liste provisoire : remplacée par la grille à l'étape 4
-        Status.done => ListView.builder(
-          itemCount: p.countries.length,
-          itemBuilder: (context, i) {
-            final c = p.countries[i];
-            return ListTile(
-              leading: Image.network(
-                c.flagUrl,
-                width: 40,
-                // Web : si le serveur refuse (CORS), afficher via <img>
-                webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
-                errorBuilder: (context, error, stack) {
-                  debugPrint('Drapeau KO : ${c.name} → ${c.flagUrl} | $error');
-                  return const Icon(Icons.flag);
-                },
+            message: p.error ?? 'Erreur',
+            // read : dans un callback, on agit sans écouter
+            onRetry: p.canRetry
+                ? () => context.read<CountriesProvider>().load()
+                : null,
+          ),
+        Status.done => RefreshIndicator(
+            // Pull to refresh (MS-04)
+            onRefresh: () => context.read<CountriesProvider>().refresh(),
+            child: GridView.builder(
+              // permet de tirer même si la liste est courte
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(12),
+              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                maxCrossAxisExtent: 220, // largeur max d'une carte
+                mainAxisSpacing: 12,
+                crossAxisSpacing: 12,
+                childAspectRatio: 1.0,
               ),
-              title: Text(c.name),
-              subtitle: Text(c.capital),
-            );
-          },
-        ),
+              itemCount: p.countries.length,
+              itemBuilder: (context, i) =>
+                  CountryCard(country: p.countries[i]),
+            ),
+          ),
       },
     );
   }

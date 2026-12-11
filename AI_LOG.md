@@ -24,3 +24,10 @@
   - Le fichier test/widget_test.dart testait encore l'ancienne app compteur (MyApp) : supprimé.
   - Certains drapeaux ne s'affichaient pas sur Chrome, au hasard. J'ai ajouté un debugPrint pour voir les URL en échec, puis vérifié dans le navigateur que les images existaient bien.
   - L'IA a d'abord proposé de passer en w320 : ça n'a rien réglé (tous les drapeaux ont disparu). La vraie cause était le CORS du serveur d'images sur Flutter web, corrigé avec `webHtmlElementStrategy: WebHtmlElementStrategy.fallback`.
+  
+## Entrée 4 — Grille Explore et pull to refresh
+- **Demande :** générer une carte réutilisable (drapeau, nom, capitale), une grille et le pull to refresh.
+- **Réponse de l'IA :** CountryCard, GridView avec SliverGridDelegateWithMaxCrossAxisExtent, RefreshIndicator, méthode refresh() dans le provider.
+- **Ce que j'ai vérifié / changé :**
+  - Sur Chrome, le pull to refresh ne marche pas à la souris par défaut : ajout de scrollBehavior avec PointerDeviceKind.mouse.
+  - Les cartes avaient un espace vide en bas : j'ai ajusté childAspectRatio de 0.85 à [ta valeur].

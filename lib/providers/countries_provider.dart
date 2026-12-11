@@ -19,16 +19,23 @@ class CountriesProvider extends ChangeNotifier {
   String? get error => _error;
   bool get canRetry => _canRetry;
 
-  /// Charge la liste. Appelé UNE fois au démarrage (dans main.dart),
-  /// puis par le bouton Réessayer.
-  Future<void> load() async {
-    _status = Status.loading;
-    _error = null;
-    notifyListeners();
+  /// Premier chargement et bouton Réessayer : spinner plein écran.
+  Future<void> load() => _fetch(showSpinner: true);
+
+  /// Pull to refresh : la grille reste visible pendant le chargement.
+  Future<void> refresh() => _fetch(showSpinner: false);
+
+  Future<void> _fetch({required bool showSpinner}) async {
+    if (showSpinner) {
+      _status = Status.loading;
+      _error = null;
+      notifyListeners();
+    }
 
     try {
       _countries = await _service.fetchAll();
       _status = Status.done;
+      _error = null;
     } on ApiException catch (e) {
       _error = e.message;
       _canRetry = e.canRetry;
