@@ -38,9 +38,9 @@ class Country {
     return Country(
       name: names['common'] as String? ?? 'Unknown',
       code: code,
-      // Si l'API ne donne pas de drapeau, on utilise l'URL gratuite par code
+      // Toujours la petite taille (w320) : plus léger, moins de refus du serveur
       flagUrl: png.isNotEmpty
-          ? png
+          ? png.replaceFirst('/w640/', '/w320/')
           : 'https://flags.restcountries.com/v5/w320/${code.toLowerCase()}.png',
       capital: capitals.isNotEmpty
           ? (capitals.first['name'] as String? ?? '—')

@@ -7,6 +7,7 @@
   - Flutter et Git étaient déjà installés : j'ai sauté l'installation et seulement fait `flutter upgrade` (3.47.6 → 3.50.3).
   - L'IA m'a proposé d'activer le mode développeur Windows : inutile pour mon projet (web + android uniquement) et bloqué sur mon PC. Étape ignorée.
   - J'ai limité les plateformes à web et android avec `--platforms=web,android`.
+
   ## Entrée 2 — Modèle Country et service REST Countries v5
 - **Demande :** générer un premier jet du modèle Country (fromJson) et du service qui charge tous les pays avec pagination.
 - **Réponse de l'IA :** classe Country, CountryService (Uri.https, header Bearer, timeout, pages de 100), ApiException.
@@ -16,3 +17,10 @@
   - En lisant le JSON, Abkhazia n'a ni code alpha_2 ni drapeau : ces pays sont écartés pour ne pas casser les favoris.
   - Sur Chrome, la clé était refusée : il fallait ajouter localhost dans les CORS allowed origins (l'IA avait proposé `http://localhost:5000`, refusé par le site : pas de port).
   
+  ## Entrée 3 — CountriesProvider (chargement, erreur, Retry)
+- **Demande :** générer un provider qui gère les états loading / error / done, un widget d'erreur avec bouton Réessayer, et un premier écran Explore.
+- **Réponse de l'IA :** CountriesProvider (enum Status, load()), ErrorView, ExploreScreen avec switch sur le statut, MultiProvider dans main.dart.
+- **Ce qui n'allait pas / ce que j'ai corrigé :**
+  - Le fichier test/widget_test.dart testait encore l'ancienne app compteur (MyApp) : supprimé.
+  - Certains drapeaux ne s'affichaient pas sur Chrome, au hasard. J'ai ajouté un debugPrint pour voir les URL en échec, puis vérifié dans le navigateur que les images existaient bien.
+  - L'IA a d'abord proposé de passer en w320 : ça n'a rien réglé (tous les drapeaux ont disparu). La vraie cause était le CORS du serveur d'images sur Flutter web, corrigé avec `webHtmlElementStrategy: WebHtmlElementStrategy.fallback`.
