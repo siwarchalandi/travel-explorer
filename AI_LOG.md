@@ -61,3 +61,11 @@
 - **Ce qui n'allait pas / ce que j'ai corrigé :**
   - Plusieurs fichiers étaient en rouge : il manquait trip.dart et trips_provider.dart, et la méthode byCode n'existait pas dans CountriesProvider. J'ai corrigé les fichiers concernés.
   - Testé la sauvegarde avec F5 : favoris et voyages reviennent. 
+
+  ## Entrée 9 — Twist personnel : Travel Quiz
+- **Demande :** aide pour choisir un twist simple, puis générer un écran de quiz (deviner le pays à partir du drapeau, avec score).
+- **Réponse de l'IA :** QuizScreen (StatefulWidget, 10 questions, 4 choix au hasard, couleurs vert/rouge, écran de score, Rejouer), bouton Quiz dans l'AppBar.
+- **Ce que j'ai vérifié / changé :**
+  - Le quiz réutilise la liste déjà chargée dans le provider (context.read) : aucune requête API en plus.
+  - Le bouton Quiz est désactivé tant que les pays ne sont pas chargés, pour éviter un quiz vide.
+  - Testé une partie complète, le bouton Rejouer et le retour.

@@ -8,6 +8,7 @@ import '../widgets/error_view.dart';
 import '../widgets/filter_bar.dart';
 import 'detail_screen.dart';
 import 'my_trips_screen.dart';
+import 'quiz_screen.dart';
 
 class ExploreScreen extends StatelessWidget {
   const ExploreScreen({super.key});
@@ -23,6 +24,17 @@ class ExploreScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Travel Explorer'),
         actions: [
+          // Twist : Travel Quiz (actif seulement quand les pays sont chargés)
+          IconButton(
+            tooltip: 'Travel Quiz',
+            icon: const Icon(Icons.quiz),
+            onPressed: p.status == Status.done
+                ? () => Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const QuizScreen()),
+                    )
+                : null,
+          ),
           // Badge favoris + ouvre My Trips (NV-03)
           IconButton(
             tooltip: 'My Trips',
