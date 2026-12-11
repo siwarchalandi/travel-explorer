@@ -1,16 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../models/country.dart';
+import '../providers/favorites_provider.dart';
 
-/// Carte réutilisable : drapeau, nom, capitale.
+/// Carte réutilisable : drapeau, cœur favori, nom, capitale.
 class CountryCard extends StatelessWidget {
   const CountryCard({super.key, required this.country, this.onTap});
 
   final Country country;
-  final VoidCallback? onTap; // utilisé à l'étape 6 (ouvrir le détail)
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
+    // select : cette carte se reconstruit seulement si SON favori change
+    final isFav = context.select<FavoritesProvider, bool>(
+      (f) => f.isFavorite(country.code),
+    );
+
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -18,18 +25,43 @@ class CountryCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            AspectRatio(
-              aspectRatio: 3 / 2,
-              child: Image.network(
-                country.flagUrl,
-                fit: BoxFit.cover,
-                // Web : si le serveur refuse (CORS), afficher via <img>
-                webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
-                errorBuilder: (context, error, stack) => Container(
-                  color: Colors.grey.shade200,
-                  child: const Icon(Icons.flag, size: 40, color: Colors.grey),
+            Stack(
+              children: [
+                AspectRatio(
+                  aspectRatio: 3 / 2,
+                  child: Image.network(
+                    country.flagUrl,
+                    fit: BoxFit.cover,
+                    // Web : si le serveur refuse (CORS), afficher via <img>
+                    webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
+                    errorBuilder: (context, error, stack) => Container(
+                      color: Colors.grey.shade200,
+                      child: const Icon(Icons.flag, size: 40, color: Colors.grey),
+                    ),
+                  ),
                 ),
-              ),
+                // Cœur en haut à droite
+                Positioned(
+                  top: 4,
+                  right: 4,
+                  child: CircleAvatar(
+                    radius: 18,
+                    backgroundColor: Colors.white70,
+                    child: IconButton(
+                      padding: EdgeInsets.zero,
+                      icon: Icon(
+                        isFav ? Icons.favorite : Icons.favorite_border,
+                        color: Colors.red,
+                        size: 20,
+                      ),
+                      // read : dans un callback
+                      onPressed: () => context
+                          .read<FavoritesProvider>()
+                          .toggle(country.code),
+                    ),
+                  ),
+                ),
+              ],
             ),
             Padding(
               padding: const EdgeInsets.all(8),

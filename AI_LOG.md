@@ -47,3 +47,10 @@
   - Vérifié que le Future météo est créé dans initState et pas dans build (sinon requête à chaque rebuild).
   - Ajout de la permission INTERNET dans AndroidManifest.xml (oubliée au départ, nécessaire pour l'APK).
   - Testé la flèche retour : la recherche reste en place car elle est dans le provider.
+  
+  ## Entrée 7 — Favoris et sauvegarde
+- **Demande :** générer un FavoritesProvider sauvegardé avec shared_preferences, un cœur sur les cartes et dans le Détail, un compteur dans la barre du haut.
+- **Réponse de l'IA :** FavoritesProvider (Set de codes, load, toggle), Stack + IconButton sur la carte, Badge dans l'AppBar.
+- **Ce que j'ai vérifié / changé :**
+  - Sur Chrome, relancer avec flutter run efface les favoris (nouveau profil Chrome à chaque fois) : j'ai testé la sauvegarde avec F5, qui la conserve.
+  - Vérifié que le cœur du Détail et celui de la grille restent synchronisés (SM-03).

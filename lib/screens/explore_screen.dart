@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/countries_provider.dart';
+import '../providers/favorites_provider.dart';
 import '../widgets/country_card.dart';
 import '../widgets/error_view.dart';
 import '../widgets/filter_bar.dart';
@@ -15,9 +16,23 @@ class ExploreScreen extends StatelessWidget {
     // watch : l'écran se reconstruit à chaque notifyListeners()
     final p = context.watch<CountriesProvider>();
     final countries = p.filtered;
+    final favCount = context.select<FavoritesProvider, int>((f) => f.count);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Travel Explorer')),
+      appBar: AppBar(
+        title: const Text('Travel Explorer'),
+        actions: [
+          // Badge : nombre de favoris, mis à jour instantanément
+          Padding(
+            padding: const EdgeInsets.only(right: 16),
+            child: Badge(
+              label: Text('$favCount'),
+              isLabelVisible: favCount > 0,
+              child: const Icon(Icons.favorite, color: Colors.red),
+            ),
+          ),
+        ],
+      ),
       body: switch (p.status) {
         Status.loading => const Center(child: CircularProgressIndicator()),
         Status.error => ErrorView(
