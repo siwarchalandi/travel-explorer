@@ -69,3 +69,9 @@
   - Le quiz réutilise la liste déjà chargée dans le provider (context.read) : aucune requête API en plus.
   - Le bouton Quiz est désactivé tant que les pays ne sont pas chargés, pour éviter un quiz vide.
   - Testé une partie complète, le bouton Rejouer et le retour.
+
+  ## Entrée 10 — Bug : mauvais drapeaux dans la grille
+- **Problème que j'ai repéré :** dans la grille, certains pays affichaient le drapeau d'un autre pays (ex. Australia avec le drapeau des Bermudes, Armenia avec celui du Royaume-Uni). Dans l'écran Détail, le drapeau était correct.
+- **Demande à l'IA :** pourquoi le drapeau est faux dans la grille mais juste dans le détail ?
+- **Explication / correction :** la grille réutilise les cartes en défilant ; avec `webHtmlElementStrategy.fallback` (ajouté avant pour le CORS), l'ancienne image `<img>` restait sur la carte réutilisée. Correction : `key: ValueKey(country.flagUrl)` sur l'image.
+- **Leçon :** la correction CORS proposée par l'IA avait créé un nouveau bug ; je l'ai trouvé en comparant la grille et le détail.

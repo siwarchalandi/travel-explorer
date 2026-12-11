@@ -31,6 +31,9 @@ class CountryCard extends StatelessWidget {
                   aspectRatio: 3 / 2,
                   child: Image.network(
                     country.flagUrl,
+                    // Clé unique : quand la grille réutilise une carte,
+                    // Flutter crée une NOUVELLE image au lieu de garder l'ancienne
+                    key: ValueKey(country.flagUrl),
                     fit: BoxFit.cover,
                     // Web : si le serveur refuse (CORS), afficher via <img>
                     webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
