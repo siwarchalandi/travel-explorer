@@ -3,24 +3,30 @@ import 'package:provider/provider.dart';
 
 import '../providers/countries_provider.dart';
 
-/// Barre de recherche + puces de région + menu de tri.
+/// Barre de recherche + nombre de pays + bouton de tri.
 class FilterBar extends StatelessWidget {
   const FilterBar({super.key});
+
+  static String _label(SortBy s) => switch (s) {
+        SortBy.name => 'Nom (A → Z)',
+        SortBy.population => 'Population ↓',
+        SortBy.area => 'Superficie ↓',
+      };
 
   @override
   Widget build(BuildContext context) {
     final p = context.watch<CountriesProvider>();
+    final primary = Theme.of(context).colorScheme.primary;
 
     return Column(
       children: [
-        // Recherche (MS-02)
+        // Recherche (MS-02) — style blanc arrondi défini dans le thème
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
           child: TextField(
             decoration: const InputDecoration(
               hintText: 'Rechercher un pays ou une capitale',
               prefixIcon: Icon(Icons.search),
-              border: OutlineInputBorder(),
               isDense: true,
             ),
             onChanged: (value) =>
@@ -28,66 +34,42 @@ class FilterBar extends StatelessWidget {
           ),
         ),
 
-        // Filtre par région (MS-03)
-        SizedBox(
-          height: 48,
-          child: ListView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: ChoiceChip(
-                  label: const Text('Toutes'),
-                  selected: p.region == null,
-                  onSelected: (_) =>
-                      context.read<CountriesProvider>().setRegion(null),
-                ),
-              ),
-              for (final r in p.regions)
-                Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: ChoiceChip(
-                    label: Text(r),
-                    selected: p.region == r,
-                    onSelected: (_) =>
-                        context.read<CountriesProvider>().setRegion(r),
-                  ),
-                ),
-            ],
-          ),
-        ),
-
-        // Compteur + tri (MS-03)
+        // Nombre de pays + bouton Trier (MS-03)
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
           child: Row(
             children: [
-              Text('${p.filtered.length} pays'),
+              Text(
+                '${p.filtered.length} pays',
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
               const Spacer(),
-              const Text('Trier : '),
-              DropdownButton<SortBy>(
-                value: p.sortBy,
-                underline: const SizedBox(),
-                items: const [
-                  DropdownMenuItem(
-                    value: SortBy.name,
-                    child: Text('Nom (A → Z)'),
-                  ),
-                  DropdownMenuItem(
-                    value: SortBy.population,
-                    child: Text('Population ↓'),
-                  ),
-                  DropdownMenuItem(
-                    value: SortBy.area,
-                    child: Text('Superficie ↓'),
-                  ),
+              PopupMenuButton<SortBy>(
+                tooltip: 'Trier',
+                initialValue: p.sortBy,
+                onSelected: (value) =>
+                    context.read<CountriesProvider>().setSortBy(value),
+                itemBuilder: (context) => [
+                  for (final s in SortBy.values)
+                    PopupMenuItem(value: s, child: Text(_label(s))),
                 ],
-                onChanged: (value) {
-                  if (value != null) {
-                    context.read<CountriesProvider>().setSortBy(value);
-                  }
-                },
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: primary.withValues(alpha: 0.3)),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.swap_vert, size: 18, color: primary),
+                      const SizedBox(width: 4),
+                      Text(_label(p.sortBy)),
+                    ],
+                  ),
+                ),
               ),
             ],
           ),

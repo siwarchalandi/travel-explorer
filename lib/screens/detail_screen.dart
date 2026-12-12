@@ -38,6 +38,7 @@ class _DetailScreenState extends State<DetailScreen> {
   @override
   Widget build(BuildContext context) {
     final c = widget.country;
+    final primary = Theme.of(context).colorScheme.primary;
     // watch : le cœur change dès que le favori change
     final isFav = context.watch<FavoritesProvider>().isFavorite(c.code);
 
@@ -50,7 +51,7 @@ class _DetailScreenState extends State<DetailScreen> {
             tooltip: isFav ? 'Retirer des favoris' : 'Ajouter aux favoris',
             icon: Icon(
               isFav ? Icons.favorite : Icons.favorite_border,
-              color: Colors.red,
+              color: Colors.white,
             ),
             // read : dans un callback
             onPressed: () => context.read<FavoritesProvider>().toggle(c.code),
@@ -140,7 +141,7 @@ class _DetailScreenState extends State<DetailScreen> {
               final w = snapshot.data!;
               return Card(
                 child: ListTile(
-                  leading: Icon(_weatherIcon(w.code), size: 40, color: Colors.teal),
+                  leading: Icon(_weatherIcon(w.code), size: 40, color: primary),
                   title: Text(
                     '${w.temperature.toStringAsFixed(1)} °C',
                     style: const TextStyle(
@@ -190,7 +191,8 @@ class _InfoRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         children: [
-          Icon(icon, size: 20, color: Colors.teal),
+          // Couleur principale du thème (rouge)
+          Icon(icon, size: 20, color: Theme.of(context).colorScheme.primary),
           const SizedBox(width: 8),
           Text('$label : ', style: const TextStyle(color: Colors.grey)),
           Expanded(

@@ -3,9 +3,11 @@ import 'package:provider/provider.dart';
 
 import '../providers/countries_provider.dart';
 import '../providers/favorites_provider.dart';
+import '../widgets/app_title.dart';
 import '../widgets/country_card.dart';
 import '../widgets/error_view.dart';
 import '../widgets/filter_bar.dart';
+import '../widgets/region_tabs.dart';
 import 'detail_screen.dart';
 import 'my_trips_screen.dart';
 import 'quiz_screen.dart';
@@ -22,7 +24,7 @@ class ExploreScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Travel Explorer'),
+        title: const AppTitle(),
         actions: [
           // Twist : Travel Quiz (actif seulement quand les pays sont chargés)
           IconButton(
@@ -45,11 +47,13 @@ class ExploreScreen extends StatelessWidget {
             icon: Badge(
               label: Text('$favCount'),
               isLabelVisible: favCount > 0,
-              child: const Icon(Icons.favorite, color: Colors.red),
+              child: const Icon(Icons.favorite, color: Colors.white),
             ),
           ),
           const SizedBox(width: 8),
         ],
+        // Onglets des régions, seulement quand les pays sont chargés
+        bottom: p.status == Status.done ? const RegionTabs() : null,
       ),
       body: switch (p.status) {
         Status.loading => const Center(child: CircularProgressIndicator()),
